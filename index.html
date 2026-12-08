@@ -65,6 +65,27 @@ input:focus{outline:2px solid var(--navy);outline-offset:-1px;border-color:var(-
 .done h3{font-size:1.5rem}
 .done p{color:var(--body);margin:6px 0 16px}
 .form.sent form{display:none}.form.sent .done{display:block}
+.wait{--a:var(--navy);--t:var(--ink);--m:var(--muted);--r:var(--rule);--bg:#fff;display:none;border-left:2px solid var(--a);padding:6px 0 6px 18px}
+.cta .wait,.cta .done{--a:#fff;--t:#fff;--m:#8ea0bd;--r:rgba(255,255,255,.18);--bg:var(--navy)}
+.form.busy form{display:none}.form.busy .wait{display:block;animation:rise .35s ease both}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:15.5px;color:var(--m);opacity:.45;transition:opacity .35s,color .35s}
+.steps li b{font-weight:600}
+.steps .ic{position:relative;flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--r);box-sizing:border-box;transition:background .3s,border-color .3s}
+.steps li.on,.steps li.ok{opacity:1;color:var(--t)}
+.steps li.on .ic{border-color:var(--r);border-top-color:var(--a);animation:spin .75s linear infinite}
+.steps li.ok .ic{background:var(--a);border-color:var(--a);animation:pop .3s ease}
+.steps li.ok .ic::after{content:'';position:absolute;left:5.5px;top:2.5px;width:4px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bar{height:2px;max-width:380px;margin-top:16px;background:var(--r);overflow:hidden;border-radius:2px}
+.bar i{display:block;height:100%;width:100%;background:var(--a);transform:scaleX(0);transform-origin:left;transition:transform 2.6s cubic-bezier(.45,0,.2,1)}
+.form.busy .bar i.go{transform:scaleX(1)}
+.form.sent .done{animation:rise .5s ease both}
+.ok-k{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.cta .ok-k{color:#c9a24e}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.steps li.on .ic,.steps li.ok .ic,.form.sent .done,.form.busy .wait{animation:none}.bar i{transition:none}}
 .facts{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .facts .wrap{display:grid;grid-template-columns:repeat(2,1fr)}
 @media(min-width:900px){.facts .wrap{grid-template-columns:repeat(6,1fr)}}
@@ -157,7 +178,8 @@ input:focus{outline:2px solid var(--navy);outline-offset:-1px;border-color:var(-
         </div>
         <label class="consent"><input type="checkbox" required><span>Send me the report and occasional updates on QuantumCore from MicroCap MarketPlace. Unsubscribe at any time.</span></label>
       </form>
-      <div class="done"><h3>Check your email in a few minutes.</h3><p>The report is on its way to <b class="to"></b>. It usually arrives within a few minutes. If you don't see it, check your spam or promotions folder.</p><button type="button" class="again">Wrong address? Try again</button></div>
+      <div class="wait" role="status" aria-live="polite"><ul class="steps"><li><span class="ic"></span>Confirming your details</li><li><span class="ic"></span>Preparing your copy of the report</li><li><span class="ic"></span><span>Sending it to <b class="to"></b></span></li></ul><div class="bar"><i></i></div></div>
+<div class="done" role="status"><div class="ok-k">Request received</div><h3>Check your email in a few minutes.</h3><p>The report is on its way to <b class="to"></b>. It usually arrives within a few minutes. If you don't see it, check your spam or promotions folder.</p><button type="button" class="again">Wrong address? Try again</button></div>
     </div>
     <div class="byline">Written by <b>Brian R. Connell, CFA</b>, Senior Research Analyst, Harbinger Research</div>
   </div>
@@ -244,7 +266,8 @@ input:focus{outline:2px solid var(--navy);outline-offset:-1px;border-color:var(-
       </div>
       <label class="consent"><input type="checkbox" required><span>Send me the report and occasional updates on QuantumCore from MicroCap MarketPlace. Unsubscribe at any time.</span></label>
     </form>
-    <div class="done"><h3>Check your email in a few minutes.</h3><p>The report is on its way to <b class="to"></b>. It usually arrives within a few minutes. If you don't see it, check your spam or promotions folder.</p><button type="button" class="again">Wrong address? Try again</button></div>
+    <div class="wait" role="status" aria-live="polite"><ul class="steps"><li><span class="ic"></span>Confirming your details</li><li><span class="ic"></span>Preparing your copy of the report</li><li><span class="ic"></span><span>Sending it to <b class="to"></b></span></li></ul><div class="bar"><i></i></div></div>
+<div class="done" role="status"><div class="ok-k">Request received</div><h3>Check your email in a few minutes.</h3><p>The report is on its way to <b class="to"></b>. It usually arrives within a few minutes. If you don't see it, check your spam or promotions folder.</p><button type="button" class="again">Wrong address? Try again</button></div>
   </div>
 </div></section>
 </main>
@@ -265,14 +288,20 @@ function src(){var q=new URLSearchParams(location.search),u=(q.get('utm_source')
  if(u){if(/youtube/.test(u))return'youtube-dave';if(/podcast/.test(u))return'podcast-dave';if(/press|pr|newswire|accesswire|globe/.test(u))return'press-release';if(/linkedin/.test(u))return'linkedin-qc';return'other'}
  if(/youtube\.com|youtu\.be/.test(r))return'youtube-dave';if(/linkedin\.com/.test(r))return'linkedin-qc';return r&&r.indexOf(location.host)<0?'other':'direct'}
 document.querySelectorAll('.form form').forEach(function(f){var x=f.querySelector('.consent input'),b=f.querySelector('button');x.addEventListener('change',function(){b.disabled=!x.checked})});
-document.querySelectorAll('.done .again').forEach(function(a){a.addEventListener('click',function(){var c=a.closest('.form'),f=c.querySelector('form'),b=f.querySelector('button');c.classList.remove('sent');b.textContent='Get the report';b.disabled=!f.querySelector('.consent input').checked;f.email.focus()})});
+document.querySelectorAll('.done .again').forEach(function(a){a.addEventListener('click',function(){var c=a.closest('.form'),f=c.querySelector('form'),b=f.querySelector('button');c.classList.remove('sent','busy');b.textContent='Get the report';b.disabled=!f.querySelector('.consent input').checked;f.email.focus()})});
 function go(f){var c=f.closest('.form'),q=new URLSearchParams(location.search);
  if(!f.querySelector('.consent input').checked)return false;
- c.querySelector('.to').textContent=f.email.value.trim();
+ c.querySelectorAll('.to').forEach(function(x){x.textContent=f.email.value.trim()});
  if(f.company_website.value){c.classList.add('sent');return false}
  var d={first_name:f.first_name.value.trim(),email:f.email.value.trim(),consent:'yes',consent_text:f.querySelector('.consent span').textContent,consent_at:new Date().toISOString(),source:src(),utm_source:q.get('utm_source')||'',utm_medium:q.get('utm_medium')||'',utm_campaign:q.get('utm_campaign')||'',page_url:location.href,form_position:c.id==='get'?'hero':'bottom',is_test:q.get('test')?'yes':'no'};
- var b=f.querySelector('button');b.disabled=true;b.textContent='Sending...';
- fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true}).catch(function(){}).finally(function(){c.classList.add('sent');if(window.gtag)gtag('event','generate_lead',{form_position:d.form_position,lead_source:d.source})});
+ var b=f.querySelector('button');b.disabled=true;
+ var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,T=rm?[0,250,500,800]:[0,850,1700,2600],li=c.querySelectorAll('.steps li'),bar=c.querySelector('.bar i'),net=false,clock=false;
+ li.forEach(function(x){x.className=''});bar.classList.remove('go');c.classList.add('busy');void bar.offsetWidth;bar.classList.add('go');
+ function step(i){if(i>0)li[i-1].className='ok';if(i<li.length)li[i].className='on'}
+ step(0);setTimeout(function(){step(1)},T[1]);setTimeout(function(){step(2)},T[2]);
+ setTimeout(function(){clock=true;fin()},T[3]);setTimeout(function(){net=true;fin()},9000);
+ var fired=false;function fin(){if(!(clock&&net)||fired)return;fired=true;step(3);setTimeout(function(){c.classList.remove('busy');c.classList.add('sent');if(window.gtag)gtag('event','generate_lead',{form_position:d.form_position,lead_source:d.source})},rm?100:450)}
+ fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true}).catch(function(){}).finally(function(){net=true;fin()});
  return false}
 </script>
 </body>
